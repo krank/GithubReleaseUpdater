@@ -1,8 +1,6 @@
 $tempFileName = "tmp.zip"
 $tempDirectory = ".\temp\"
 
-#TODO: Support for flattening; if the downloaded zip contains a single directory, move contents to tempdir and delete it
-
 # READ CONFIG
 #region Config
 
@@ -85,6 +83,7 @@ function FlattenDirectory {
 
 function DownloadAndExpandAsset {
   param (
+    $JSON,
     $asset
   )
 
@@ -103,9 +102,15 @@ function DownloadAndExpandAsset {
   $url = $asset.browser_download_url
   Invoke-WebRequest -Uri $url -OutFile $tempZipFile
 
-  # Extract zip
+  # Extract archive
   Write-Host " Extracting..." -ForegroundColor Magenta
-  Expand-Archive $tempZipFile -DestinationPath $newFilesDirectory
+
+  if ($JSON.archive_format -eq "7z") {
+    Expand-7Zip $tempZipFile -TargetPath $newFilesDirectory
+  }
+  else {
+    Expand-Archive $tempZipFile -DestinationPath $newFilesDirectory
+  }
 
   FlattenDirectory $newFilesDirectory
 }
@@ -157,6 +162,15 @@ function Update {
   )
 
   Write-host ("Looking for updates to [" + $JSON.name + "]")
+  
+  # Check for 7z
+  if (($JSON.archive_format -eq "7z") -and -not (Get-Module -ListAvailable -Name "7Zip4Powershell")) {
+    Write-Output "7z format specified in config but 7Zip4Powershell not found"
+    Write-Output "Please install the module to unpack 7z files"
+    Write-Output "  Install-Module -Name 7Zip4Powershell"
+    return
+  }
+
 
   # Get latest release info
   $jsonResponse = Invoke-RestMethod -Uri ("https://api.github.com/repos/" + $JSON.repo + "/releases")
@@ -180,8 +194,7 @@ function Update {
 
   if ($IsNewer) {
     Write-Host " New version detected!"
-
-    DownloadAndExpandAsset $validAsset
+    DownloadAndExpandAsset $JSON $validAsset
     MoveNewFilesToTargetDir $JSON
   }
   else {

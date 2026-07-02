@@ -17,7 +17,8 @@ The default is this:
   "file_to_date" : "filename.exe",
   "asset_name_regex" : ".",
   "include_drafts" : false,
-  "include_prerelease" : false
+  "include_prerelease" : false,
+  "archive_format" : "zip"
 }
 ```
 
@@ -26,6 +27,7 @@ Most of these should be self-explanatory.
 - The script finds the first release that matches the requirements. By default this means not including draft or prereleases.
 - It then finds the first asset whose name matches the regex. Use this to finds the Win64 binary or whatever it is you need.
 - The script will download the zip as "tmp.zip" to the subfolder "temp", extract the contents to a subfolder called "temp/latest", then copy the files over to the out_directory, forcing overwrites. Then it removes the temp folder and its contents.
+- The archive format is only really used if "7z" is specified, and can be omitted for releases that just use zip
 
 Here's a real world example of a config for [UZDoom]([link](https://github.com/UZDoom/uzdoom)):
 ```
