@@ -147,7 +147,7 @@ function MoveNewFilesToTargetDir {
 
   # Copy/Overwrite what is in the target folder
   Write-Host " Copying..." -ForegroundColor Magenta
-  Copy-item -Force -Recurse $newFilesDirectory -Destination $JSON.out_directory
+  Copy-item -Force -Recurse ($newFilesDirectory + "\*") -Destination $JSON.out_directory
 
   # Delete downloaded temp files when done to prep for next version
   Write-Host " Cleaning up..." -ForegroundColor Magenta
