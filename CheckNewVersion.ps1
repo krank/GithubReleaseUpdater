@@ -196,6 +196,10 @@ function Update {
     Write-Host " New version detected!"
     DownloadAndExpandAsset $JSON $validAsset
     MoveNewFilesToTargetDir $JSON
+
+    # Update date, otherwise there'll be some unnecessary false positives
+    $fileToDateFullpath = Join-Path $JSON.out_directory $JSON.file_to_date
+    (Get-item $fileToDateFullpath).LastWriteTime = (Get-Date)
   }
   else {
     Write-Host "No new version detected"
